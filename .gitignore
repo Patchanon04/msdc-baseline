@@ -1,0 +1,10 @@
+# Kaggle data: ~590 MB and CC BY-NC 4.0, download it yourself (see README)
+data/
+# personal write-ups, not part of the code
+*.docx
+# outputs of the pre-refactor scripts; current results are in results/
+run.log
+calibrate.log
+figs/all.jpg
+__pycache__/
+.pytest_cache/

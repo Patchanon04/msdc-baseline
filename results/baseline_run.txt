@@ -1,0 +1,22 @@
+records 9,711,301 | users 962,037 | songs 30,459 | density 3.31e-04
+songs per user   median 5  mean 10.1  max 784
+users per song   median 57  mean 318.8  max 80656
+playcount        50/90/99th pct [1.0, 5.0, 21.0]
+top 1% of songs  23.6% of all interactions
+users with >= 10 songs: 30.2%
+missing genre 56% | missing tags 2%
+explorer score   10/50/90th pct [0.0, 1.42, 2.48]  max 4.62
+
+10,000 test users, half of each one's songs hidden, top-500 ranked
+  done: popularity
+  done: same-artist
+  done: bpr (reg=1e-05)
+  done: item-cf
+
+          model  mAP@500   P@10  R@500  paper mAP
+     popularity   0.0273 0.0340 0.2975     0.0260
+    same-artist   0.1205 0.1336 0.5738     0.0950
+bpr (reg=1e-05)   0.1050 0.1204 0.4987     0.0310
+        item-cf   0.2129 0.2341 0.6787          -
+
+saved results\baseline.csv

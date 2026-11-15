@@ -1,0 +1,7 @@
+# versions the results in results/ were produced with (Python 3.11)
+numpy==2.4.4
+pandas==2.2.2
+scipy==1.17.1
+implicit==0.7.3      # BPR-MF only
+matplotlib==3.10.9   # charts.py only
+pytest==8.2.0        # optional: test_recsys.py also runs with plain python
