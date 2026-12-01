@@ -13,10 +13,10 @@ explorer score   10/50/90th pct [0.0, 1.42, 2.48]  max 4.62
   done: bpr (reg=1e-05)
   done: item-cf
 
-          model  mAP@500   P@10  R@500  paper mAP
-     popularity   0.0273 0.0340 0.2975     0.0260
-    same-artist   0.1205 0.1336 0.5738     0.0950
-bpr (reg=1e-05)   0.1050 0.1204 0.4987     0.0310
-        item-cf   0.2129 0.2341 0.6787          -
+          model  mAP@500  MRR@500  nDCG@500   P@10  R@500  paper mAP
+     popularity   0.0273   0.1103    0.1244 0.0340 0.2975     0.0260
+    same-artist   0.1205   0.3307    0.3184 0.1336 0.5738     0.0950
+bpr (reg=1e-05)   0.1052   0.3121    0.2794 0.1206 0.4984     0.0310
+        item-cf   0.2129   0.4961    0.4344 0.2341 0.6787          -
 
 saved results\baseline.csv

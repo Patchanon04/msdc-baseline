@@ -63,6 +63,13 @@ def test_ranking_metrics_match_hand_computation():
     # one hit of four hidden songs, list shorter than the hidden set: AP divides by k, not by 4
     m = recsys.ranking_metrics(np.array([[False, True]]), np.array([4]))
     assert abs(m["mAP@2"][0] - (1 / 2) / 2) < 1e-12 and m["R@2"][0] == 0.25
+    # the two lists worked by hand in the slides: 5 hidden songs, hits at 1, 3, 6 and at 8, 9, 10
+    a, b = np.zeros((2, 10), bool)
+    a[[0, 2, 5]] = b[[7, 8, 9]] = True
+    m = recsys.ranking_metrics(np.array([a, b, np.zeros(10, bool)]), np.array([5, 5, 5]))
+    assert m["MRR@10"].tolist() == [1.0, 1 / 8, 0.0]         # first hit at rank 1, at rank 8, no hit
+    assert m["nDCG@10"].round(2).tolist() == [0.63, 0.31, 0.0]
+    assert m["mAP@10"].round(2).tolist() == [0.43, 0.13, 0.0]
 
 
 def test_models_rank_in_the_expected_order():

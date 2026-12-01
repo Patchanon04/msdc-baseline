@@ -156,10 +156,14 @@ def same_artist(split: Split, music: pd.DataFrame) -> ScoreFn:
 
 
 def item_cf(split: Split) -> ScoreFn:
-    """Item-based CF with cosine similarity: score(u, j) = sum over i in u's songs of cos(i, j).
+    """Item-based CF: score(u, j) = sum over i in u's songs of cos(i, j) / sqrt(n_i), n_i = listeners of i.
 
-    Computed as (seen . Xn^T) . Xn, so the songs x songs similarity matrix is never built.
-    Plain cosine; the MSDC winner (Aiolli 2013) adds asymmetric cosine and a locality exponent.
+    Computed as (seen_n . Xn^T) . Xn, so the songs x songs similarity matrix is never built.
+    seen_n scales each of the user's songs by 1 / sqrt(n_i) on top of the cosine, so a popular song
+    in the history counts for less. Not plain cosine: dropping that scaling (seen instead of seen_n)
+    scores mAP@500 0.2304 against 0.2129 on the seed-0 split. Kept as is because every reported
+    item-CF and calibration number was produced with it.
+    The MSDC winner (Aiolli 2013) uses asymmetric cosine and a locality exponent instead.
     """
     inv_norm = 1 / np.sqrt(np.maximum(song_counts(split.X), 1))
     Xn = split.X.multiply(inv_norm).tocsr()
@@ -211,15 +215,23 @@ def hits(recs: np.ndarray, split: Split, batch: int = 500) -> np.ndarray:
 
 
 def ranking_metrics(hit: np.ndarray, n_hidden: np.ndarray) -> pd.DataFrame:
-    """Per-user AP@k, P@10 and R@k from a hit matrix (k = number of columns).
+    """Per-user AP, RR, nDCG, P@10 and recall from a hit matrix, all cut at k = number of columns.
 
+    The five measures of the paper's Table 2 (section 4.2).
     AP is the paper's truncated average precision: precision at each hit,
     summed and divided by min(k, number of hidden songs).
+    RR is 1 / rank of the first hit, 0 when the top-k has none.
+    nDCG is the usual one: a hit at rank r is worth 1 / log2(r + 1), and the total is divided
+    by what a list with every hidden song on top would get.
     """
     k = hit.shape[1]
-    precision_at_rank = hit.cumsum(1) / np.arange(1, k + 1)
+    rank = np.arange(1, k + 1)
+    n_ideal = np.minimum(n_hidden, k)
+    discount = 1 / np.log2(rank + 1)
     return pd.DataFrame({
-        f"mAP@{k}": (precision_at_rank * hit).sum(1) / np.minimum(n_hidden, k),
+        f"mAP@{k}": ((hit.cumsum(1) / rank) * hit).sum(1) / n_ideal,
+        f"MRR@{k}": hit.any(1) / (hit.argmax(1) + 1),
+        f"nDCG@{k}": (hit * discount).sum(1) / discount.cumsum()[n_ideal - 1],
         "P@10": hit[:, :10].mean(1),
         f"R@{k}": hit.sum(1) / n_hidden,
     })

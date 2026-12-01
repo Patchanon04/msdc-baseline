@@ -33,15 +33,16 @@ Interactions are binary.
 
 ## Results (seed 0)
 
-| model | mAP@500 | P@10 | R@500 | paper mAP* |
-|---|---|---|---|---|
-| popularity | 0.0273 | 0.0340 | 0.2975 | 0.026 |
-| same-artist | 0.1205 | 0.1336 | 0.5738 | 0.095 |
-| BPR-MF (k=32, reg=1e-5) | 0.1050 | 0.1204 | 0.4987 | 0.031 |
-| item-CF (cosine) | 0.2129 | 0.2341 | 0.6787 | – |
+| model | mAP@500 | MRR@500 | nDCG@500 | P@10 | R@500 | paper mAP* |
+|---|---|---|---|---|---|---|
+| popularity | 0.0273 | 0.1103 | 0.1244 | 0.0340 | 0.2975 | 0.026 |
+| same-artist | 0.1205 | 0.3307 | 0.3184 | 0.1336 | 0.5738 | 0.095 |
+| BPR-MF (k=32, reg=1e-5) | 0.1052 | 0.3121 | 0.2794 | 0.1206 | 0.4984 | 0.031 |
+| item-CF (cosine, history songs weighted by 1/sqrt(listeners)) | 0.2129 | 0.4961 | 0.4344 | 0.2341 | 0.6787 | – |
 
 \* The paper uses the full set (~380k songs) and a cutoff of 10,000; this subset has ~30k songs.
 Compare orderings, not absolute values. The BPR regulariser was picked on the test users, as in the paper.
+BPR training is not bit-for-bit repeatable: its row moves by about 0.0003 between runs, the other three do not move.
 
 Calibration (top-10 re-ranked from 100 item-CF candidates, lower C_KL = closer to the user's tag mix):
 
